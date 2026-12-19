@@ -47,18 +47,7 @@ cat "$kernel" "$out/rk3066a-mk808-kodi.dtb" > "$w/zImage-dtb"
 mkdir -p "$w/rd/.mk808"
 ( cd "$w/rd" && find . | cpio -o -H newc --quiet ) | gzip -9 > "$w/ramdisk.gz"
 
-mkbootimg \
-  --kernel "$w/zImage-dtb" \
-  --ramdisk "$w/ramdisk.gz" \
-  --base 0x60000000 \
-  --kernel_offset 0x00408000 \
-  --ramdisk_offset 0x02000000 \
-  --second_offset 0x00f00000 \
-  --tags_offset 0x00088000 \
-  --pagesize 16384 \
-  --header_version 0 \
-  --cmdline "" \
-  -o "$out/boot-nand.img"
+python3 "$here/scripts/mkbootimg-v0.py" "$w/zImage-dtb" "$w/ramdisk.gz" "$out/boot-nand.img"
 
 python3 - "$out/boot-nand.img" <<'EOF'
 import struct, sys

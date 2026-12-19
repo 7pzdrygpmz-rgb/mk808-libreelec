@@ -46,8 +46,8 @@ jobs:
           sudo apt-get install -yq --no-install-recommends \
             bc gawk gperf lzop patchutils rdfind unzip wget xz-utils zip zstd file \
             libncurses-dev libc6-dev libjson-perl libparse-yapp-perl libxml-parser-perl \
-            xfonts-utils xsltproc default-jre-headless python3 rpcgen g++ \
-            device-tree-compiler mkbootimg mtools dosfstools parted e2fsprogs cpio
+            xfonts-utils xsltproc default-jre-headless python3 rpcsvc-proto g++ \
+            device-tree-compiler mtools dosfstools parted e2fsprogs cpio
 
       - name: Fetch LibreELEC ${{ env.LE_TAG }}
         run: git clone -q --depth 1 --branch "$LE_TAG" https://github.com/LibreELEC/LibreELEC.tv.git le
