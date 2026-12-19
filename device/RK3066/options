@@ -1,0 +1,34 @@
+################################################################################
+# RK3066 (Rikomagic MK808) - device defaults
+#
+# The kernel is started by the stock Rockchip loader from the NAND "boot"
+# partition (Android boot image). The system and the user data live on the
+# microSD card. No U-Boot is built or installed.
+################################################################################
+
+  # Cortex-A9 with VFPv3 + NEON (armv7-a, no hardware integer divide)
+    case $TARGET_ARCH in
+      arm)
+        TARGET_FLOAT="hard"
+        TARGET_CPU="cortex-a9"
+        TARGET_FPU="neon"
+        ;;
+    esac
+
+  # Kernel target
+    KERNEL_TARGET="zImage"
+
+  # Device trees to build in the kernel tree (the final DTB is built in pack.sh)
+    KERNEL_MAKE_EXTRACMD=" rockchip/rk3066a-mk808.dtb"
+
+  # Mali-400 MP4 (lima) + Rockchip VOP display
+    GRAPHIC_DRIVERS="lima"
+
+  # No U-Boot: the stock loader on NAND boots our kernel
+    BOOTLOADER=""
+
+  # The command line is compiled into the kernel (CONFIG_CMDLINE_FORCE)
+    EXTRA_CMDLINE=""
+
+  # set the addon project
+    ADDON_PROJECT="ARMv7"

@@ -1,0 +1,32 @@
+# Applied on top of the LibreELEC RK3288 kernel config (scripts/apply-kconfig.sh).
+# Every symbol listed here as =y is checked after the kernel build (scripts/check-kconfig.sh).
+
+# RK3066 clocks, HDMI and GPU
+CONFIG_CLK_RK3188=y
+CONFIG_ROCKCHIP_RK3066_HDMI=y
+CONFIG_DRM_LIMA=y
+
+# Booted by the stock Rockchip loader: DTB appended to the zImage,
+# ATAGs ignored, command line compiled in.
+CONFIG_ARM_APPENDED_DTB=y
+# CONFIG_ARM_ATAG_DTB_COMPAT is not set
+CONFIG_CMDLINE="boot=LABEL=LIBREELEC disk=LABEL=STORAGE quiet console=tty0 coherent_pool=2M cma=256M"
+# CONFIG_CMDLINE_FROM_BOOTLOADER is not set
+# CONFIG_CMDLINE_EXTEND is not set
+CONFIG_CMDLINE_FORCE=y
+
+# Smaller kernel image (the NAND boot partition is 16 MiB)
+CONFIG_KERNEL_XZ=y
+# CONFIG_KERNEL_GZIP is not set
+
+# Cortex-A9 and PL310 L2 cache errata
+CONFIG_ARM_ERRATA_754322=y
+CONFIG_ARM_ERRATA_764369=y
+CONFIG_ARM_ERRATA_775420=y
+CONFIG_PL310_ERRATA_588369=y
+CONFIG_PL310_ERRATA_727915=y
+CONFIG_PL310_ERRATA_753970=y
+CONFIG_PL310_ERRATA_769419=y
+
+# Never touch the raw NAND from Linux (the stock loader lives there)
+# CONFIG_MTD_RAW_NAND is not set

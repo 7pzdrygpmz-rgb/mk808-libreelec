@@ -1,0 +1,116 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+env:
+  LE_TAG: "12.2.1"
+  PROJECT: Rockchip
+  DEVICE: RK3066
+  ARCH: arm
+  CCACHE_DIR: /home/runner/le-ccache
+  CCACHE_MAXSIZE: 5G
+  CCACHE_CACHE_SIZE: 5G
+  SOURCES_DIR: /home/runner/le-sources
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift \
+                      /usr/local/share/powershell /usr/local/share/chromium /opt/microsoft
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo swapoff -a && sudo rm -f /mnt/swapfile || true
+          df -h /
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends \
+            bc gawk gperf lzop patchutils rdfind unzip wget xz-utils zip zstd file \
+            libncurses-dev libc6-dev libjson-perl libparse-yapp-perl libxml-parser-perl \
+            xfonts-utils xsltproc default-jre-headless python3 rpcgen g++ \
+            device-tree-compiler mkbootimg mtools dosfstools parted e2fsprogs cpio
+
+      - name: Fetch LibreELEC ${{ env.LE_TAG }}
+        run: git clone -q --depth 1 --branch "$LE_TAG" https://github.com/LibreELEC/LibreELEC.tv.git le
+
+      - name: Add RK3066 device
+        run: bash scripts/add-device.sh le
+
+      - name: Restore caches
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ env.CCACHE_DIR }}
+            ${{ env.SOURCES_DIR }}
+          key: le-${{ env.LE_TAG }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            le-${{ env.LE_TAG }}-
+
+      - name: Build kernel
+        id: kernel
+        timeout-minutes: 300
+        working-directory: le
+        run: scripts/build linux
+
+      - name: Check kernel config
+        run: |
+          cfg="$(ls -d le/build.*-RK3066.arm-*/build/linux-[0-9]*/.config | head -1)"
+          bash scripts/check-kconfig.sh "$cfg" device/RK3066/kernel.fragment
+
+      - name: Build LibreELEC
+        id: release
+        timeout-minutes: 300
+        working-directory: le
+        run: make release
+
+      - name: Save caches
+        if: always() && steps.kernel.conclusion != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ env.CCACHE_DIR }}
+            ${{ env.SOURCES_DIR }}
+          key: le-${{ env.LE_TAG }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Pack images
+        run: bash scripts/pack.sh le out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mk808-libreelec-${{ github.run_number }}
+          path: out/*
+          compression-level: 0
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${{ github.run_number }}"
+          gh release create "$tag" out/* \
+            --title "MK808 LibreELEC ${LE_TAG} (build ${{ github.run_number }})" \
+            --notes "LibreELEC ${LE_TAG} for Rikomagic MK808 (RK3066). Commit ${{ github.sha }}." \
+            --prerelease
+
+      - name: Disk usage
+        if: always()
+        run: df -h /

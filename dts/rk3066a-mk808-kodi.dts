@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Rikomagic MK808 for LibreELEC/Kodi, booted by the stock Rockchip loader.
+ * Built on top of the mainline rk3066a-mk808.dts.
+ */
+
+#include "rk3066a-mk808.dts"
+
+/ {
+	model = "Rikomagic MK808 (LibreELEC)";
+
+	chosen {
+		bootargs = "boot=LABEL=LIBREELEC disk=LABEL=STORAGE quiet console=tty0 coherent_pool=2M cma=256M";
+	};
+};
+
+/*
+ * The board gives Linux no control over VDD_ARM, so frequency changes happen
+ * without voltage changes. Stay at or below 1.008 GHz until proven stable.
+ */
+&cpu0 {
+	/delete-property/ operating-points;
+	operating-points =
+		/* kHz    uV */
+		<1008000 1125000>,
+		<816000  1125000>,
+		<600000  1100000>,
+		<504000  1100000>,
+		<312000  1075000>;
+};
+
+/* Mali-400 MP4 through lima, fixed 266 MHz (mainline default is 100 MHz) */
+&gpu {
+	assigned-clocks = <&cru ACLK_GPU>;
+	assigned-clock-rates = <266000000>;
+	status = "okay";
+};
+
+/* Keep Linux away from the raw NAND: the stock loader and its data live there */
+&nfc {
+	status = "disabled";
+};
