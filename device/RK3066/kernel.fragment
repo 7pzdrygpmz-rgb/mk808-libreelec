@@ -5,6 +5,10 @@
 CONFIG_CLK_RK3188=y
 CONFIG_ROCKCHIP_RK3066_HDMI=y
 CONFIG_DRM_LIMA=y
+# selected by ROCKCHIP_RK3066_HDMI (patches/linux/0001), must be built in
+CONFIG_DRM_DISPLAY_HELPER=y
+CONFIG_DRM_BRIDGE_CONNECTOR=y
+CONFIG_DRM_DISPLAY_HDMI_STATE_HELPER=y
 
 # Booted by the stock Rockchip loader: DTB appended to the zImage,
 # ATAGs ignored, command line compiled in.
