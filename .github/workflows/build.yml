@@ -68,6 +68,11 @@ jobs:
       - name: Fix unreliable source URLs
         run: bash scripts/fix-sources.sh le "$SOURCES_DIR"
 
+      - name: Download all sources
+        id: prefetch
+        timeout-minutes: 60
+        run: bash scripts/prefetch.sh le
+
       - name: Build kernel
         id: kernel
         timeout-minutes: 300
@@ -86,7 +91,7 @@ jobs:
         run: make release
 
       - name: Save caches
-        if: always() && steps.kernel.conclusion != 'skipped'
+        if: always()
         uses: actions/cache/save@v4
         with:
           path: |

@@ -1,0 +1,6 @@
+# Packages whose upstream download is unreliable from GitHub runners.
+# Each tarball is uploaded unchanged to the "sources" release of this repo;
+# LibreELEC still checks it against the package's PKG_SHA256.
+#
+# package.mk path                         file
+packages/devel/ncurses/package.mk         ncurses-6.4.tar.gz

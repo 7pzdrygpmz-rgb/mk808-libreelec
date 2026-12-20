@@ -13,6 +13,19 @@ sed -i 's|^PKG_URL="https://zlib.net/fossils/${PKG_NAME}-${PKG_VERSION}.tar.gz"|
   "$le/packages/compress/zlib/package.mk"
 grep -q 'github.com/madler/zlib' "$le/packages/compress/zlib/package.mk"
 
+# Tarballs mirrored, unchanged, in the "sources" release of this repo.
+here="$(cd "$(dirname "$0")/.." && pwd)"
+mirror="https://github.com/${GITHUB_REPOSITORY:-7pzdrygpmz-rgb/mk808-libreelec}/releases/download/sources"
+grep -vE '^\s*(#|$)' "$here/sources-mirror.list" | while read -r pkgmk file; do
+  sed -i "s|^PKG_URL=.*|PKG_URL=\"$mirror/$file\"|" "$le/$pkgmk"
+  grep -qF "$mirror/$file" "$le/$pkgmk" || { echo "fix-sources: could not redirect $pkgmk"; exit 1; }
+  echo "fix-sources: $pkgmk -> $mirror/$file"
+  pkg="$(basename "$(dirname "$pkgmk")")"
+  if [ -n "$sources" ] && [ -d "$sources/$pkg" ] && [ ! -f "$sources/$pkg/$file" ]; then
+    rm -rf "$sources/$pkg"
+  fi
+done
+
 # A failed run may have cached the HTML page instead of the tarball.
 if [ -n "$sources" ] && [ -d "$sources/zlib" ]; then
   rm -rf "$sources/zlib"
