@@ -65,6 +65,9 @@ jobs:
           restore-keys: |
             le-${{ env.LE_TAG }}-
 
+      - name: Fix unreliable source URLs
+        run: bash scripts/fix-sources.sh le "$SOURCES_DIR"
+
       - name: Build kernel
         id: kernel
         timeout-minutes: 300
